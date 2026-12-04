@@ -1,18 +1,38 @@
 const jsonwebtoken = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
+const { generateToken, verifyToken } = require('../utils/jwt');
+const { JWT_SECRET } = require('../config/env');
 
 const User = require('../models/user.model');
 
-const loginController = (req, res) => {
-  // Handle authentication logic here
-  res.send('Authentication successful');
+const loginController = async (req, res) => {
+  try {
+    const [email, password] = req.loginData;
+
+    const user = await User.findOne({ email });
+
+    if(!user){
+      throw new Error('Invalid email or password');
+    }
+
+    const isMatch = user.comparePassword(password);
+    if(!isMatch){
+      throw new Error('Invalid email or password');
+    }
+    const token = generateToken({ userId: user._id }, JWT_SECRET, '1h');
+
+    res.cookie('token', token, { httpOnly: true }); // 1 hour
+    res.status(200).json({ message: 'Login successful'});
+
+  } catch (error) {
+    res.status(500).json({ error: 'Authentication failed' ,errorMessage: error.message });
+  }
 };
 
 const signUpController = async (req,res)=>{
-
   try{
     const {userName,email,password,age} = req.body;
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = User.bcryptPassword(password);
     if(!hashedPassword){
       throw new Error('Password hashing failed');
     }
@@ -41,8 +61,13 @@ const signUpController = async (req,res)=>{
 }
 
 const logoutController = (req, res) => {
-  // Handle logout logic here
-  res.send('Logout successful');
+  try {
+    res.clearCookie('token');
+    res.json({ message: 'Logout successful' });
+  } catch (error) {
+    console.error('Error during logout:', error);
+    res.status(500).json({ error: 'Logout failed' });
+  }
 }
 
 const controllers = {

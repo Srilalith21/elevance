@@ -47,7 +47,6 @@ const userSchema = new mongoose.Schema({
   }
 },{timestamps: true});
 
-const User = mongoose.model('User', userSchema);
 
 userSchema.methods.bcryptPassword = (password)=>{
   const user = this;
@@ -58,5 +57,15 @@ userSchema.methods.bcryptPassword = (password)=>{
   return hassedPassword;
 }
 
+userSchema.methods.comparePassword = async function(password){
+  const user = this;
+  const isMatch = await bcrypt.compare(password,user.password);
+  if(!isMatch){
+    throw new Error('Password does not match');
+  }
+  return isMatch;
+}
 
+
+const User = mongoose.model('User', userSchema);
 module.exports = User;

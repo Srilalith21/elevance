@@ -12,4 +12,19 @@ function checkSignupFields(req,res,next) {
   next();
 }
 
-module.exports = { checkSignupFields };
+function checkLoginFields(req,res,next) {
+  try{
+    const FIELDS = ['email', 'password'];
+    for (const field of FIELDS) {
+      if (!req?.body[field]) {
+        throw new Error(`Missing required field: ${field}`);
+      }
+    }
+    req.loginData = [req.body.email, req.body.password];
+  }catch(error){
+    res.status(400).json({ error: error.message });
+  }
+  next();
+}
+
+module.exports = { checkSignupFields, checkLoginFields };
