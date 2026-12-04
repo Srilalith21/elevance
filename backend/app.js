@@ -7,6 +7,7 @@ const express = require('express');
  * Local packages
  */
 const {PORT} = require('./config/env');
+const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth.route');
 const userRoutes = require('./routes/user.route');
 
@@ -30,6 +31,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 
 // Start the server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+connectDB().then(()=>{
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+}).catch((err)=>{
+  console.error('Failed to connect to the database', err);
 });
