@@ -32,19 +32,22 @@ const loginController = async (req, res) => {
 const signUpController = async (req,res)=>{
   try{
     const {userName,email,password,age} = req.body;
-    const hashedPassword = User.bcryptPassword(password);
-    if(!hashedPassword){
-      throw new Error('Password hashing failed');
-    }
+
     const existingUser = await User.findOne({ email });
     if(existingUser){
       return res.status(400).json({ error: 'Email already exists' });
     }
+
+    const hashedPassword =  bcrypt.hashSync(password, 10);
+    if(!hashedPassword){
+      throw new Error('Password hashing failed');
+    }
+    
     const user = new User({
       name:userName,
       email:email,
       password: hashedPassword,
-      age
+      age:age
     });
     const savedUser = await user.save();
     if(!savedUser){
