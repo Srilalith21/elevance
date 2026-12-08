@@ -10,6 +10,7 @@ const {PORT} = require('./config/env');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth.route');
 const userRoutes = require('./routes/user.route');
+const postRoutes = require('./routes/post.route');
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.get('/', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api/post',postRoutes);
 
 // Start the server
 connectDB().then(()=>{
