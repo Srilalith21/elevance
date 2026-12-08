@@ -51,18 +51,12 @@ const userSchema = new mongoose.Schema({
 userSchema.methods.bcryptPassword = (password)=>{
   const user = this;
   const hassedPassword = bcrypt.hash(password,100);
-  if(!hassedPassword){
-    throw new Error('Password hashing failed');
-  } 
   return hassedPassword;
 }
 
 userSchema.methods.comparePassword = async function(password){
   const user = this;
   const isMatch = await bcrypt.compare(password,user.password);
-  if(!isMatch){
-    throw new Error('Password does not match');
-  }
   return isMatch;
 }
 

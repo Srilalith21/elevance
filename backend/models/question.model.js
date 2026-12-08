@@ -27,6 +27,11 @@ const questionSchema = new mongoose.Schema({
       type: String,
       required: true
     },
-    answers:[answerSchema]
+    answers:[answerSchema],
+    questionTags:{
+      type: [String]
+    }
   },{timestamps: true}
 )
+
+module.exports = mongoose.model('Question', questionSchema);

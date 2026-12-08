@@ -2,6 +2,7 @@
  * Global packages
  */
 const express = require('express');
+const cookieParser = require('cookie-parser');
 
 /**
  * Local packages
@@ -11,11 +12,13 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth.route');
 const userRoutes = require('./routes/user.route');
 const postRoutes = require('./routes/post.route');
+const questionRoutes = require('./routes/questions.route');
 
 const app = express();
 
 // Middleware
 app.use(express.json());
+app.use(cookieParser());
 
 // Request logger
 app.use((req,res,next)=>{
@@ -31,6 +34,7 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/post',postRoutes);
+app.use('/api/question',questionRoutes);
 
 // Start the server
 connectDB().then(()=>{

@@ -14,7 +14,8 @@ function generateToken(payload, secret, expiresIn) {
     console.log(error)
     throw new Error('Token generation failed');
   }
-} 
+}
+
 function verifyToken(token, secret) {
   try {
     if(!token){
