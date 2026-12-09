@@ -29,7 +29,7 @@ const questionSchema = new mongoose.Schema({
     },
     questionDescription:{
       type: String,
-      required: truegit status
+      required: true
     },
     answers:[answerSchema],
     questionTags:{
