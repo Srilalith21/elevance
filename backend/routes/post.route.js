@@ -1,4 +1,5 @@
 const express = require("express");
+const { a } = require("../middlewares/auth.middleware");
 const Post = require("../models/post.model");
 const upload = require("../utils/storage");
 const router = express.Router();
