@@ -15,7 +15,7 @@ const loginController = async (req, res) => {
       throw new Error('Invalid email or password');
     }
 
-    const isMatch = user.comparePassword(password);
+    const isMatch = await user.comparePassword(password);
     if(!isMatch){
       throw new Error('Invalid email or password');
     }

@@ -9,6 +9,10 @@ const answerSchema = new mongoose.Schema({
     answerDescription:{
       type: String,
       required: true
+    },
+    vote:{
+      type: Number,
+      default: 0
     }
   },{timestamps: true}
 );
@@ -27,6 +31,15 @@ const questionSchema = new mongoose.Schema({
       type: String,
       required: true
     },
-    answers:[answerSchema]
+    answers:[answerSchema],
+    questionTags:{
+      type: [String]
+    },
+    vote:{
+      type: Number,
+      default: 0
+    }
   },{timestamps: true}
 )
+
+module.exports = mongoose.model('Question', questionSchema);
