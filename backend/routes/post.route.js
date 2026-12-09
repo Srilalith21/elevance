@@ -14,9 +14,7 @@ router.post("/create", upload.single("image"), async (req, res) => {
         .json({ message: "Description and image are required" });
     }
     if (!image) {
-      return res
-        .status(400)
-        .json({ message: "Image is required" });
+      return res.status(400).json({ message: "Image is required" });
     }
     const post = new Post({
       description: req.body.description,
