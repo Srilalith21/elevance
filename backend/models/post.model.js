@@ -23,7 +23,6 @@ const postSchema = new mongoose.Schema(
     },
     image: {
       type: String, // BASE64 encoded image string
-      required: true,
     },
     comments: [
       {
