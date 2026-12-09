@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const { authenticateUser } = require('../middlewares/auth');
 const Question = require('../models/question.model');
 
@@ -7,7 +8,7 @@ router.get('/:questionId', authenticateUser, async (req, res) => {
   try{
     const questionId = req.params?.questionId;
 
-    if(!questionId){
+    if(!mongoose.Types.ObjectId.isValid(questionId)){
       throw new Error('Question ID is required');
     }
     
@@ -59,7 +60,7 @@ router.delete('/:questionId',authenticateUser, async (req, res) => {
   try{
     const questionId = req.params?.questionId;
 
-    if(!questionId){
+    if(!mongoose.Types.ObjectId.isValid(questionId)){
       throw new Error('Question ID is required');
     }
     
@@ -86,7 +87,7 @@ router.patch('/:questionId', authenticateUser, async (req, res) => {
   try{
     const questionId = req.params?.questionId;
 
-    if(!questionId){
+    if(!mongoose.Types.ObjectId.isValid(questionId)){
       throw new Error('Question ID is required');
     }
     
@@ -114,6 +115,38 @@ router.patch('/:questionId', authenticateUser, async (req, res) => {
     res.status(400).json({message:err.message});
   }
 });
+
+router.get('/:questionId/:vote',authenticateUser, async (req, res) => {
+  try{
+    const questionId = req.params?.questionId;
+    const voteType = req.params?.vote;
+
+    if(!mongoose.Types.ObjectId.isValid(questionId) || !voteType){
+      throw new Error('Question ID and Vote type are required');
+    }
+
+    const questionExists = await Question.findById(questionId);
+
+    if(!questionExists){
+      throw new Error('Question not found');
+    }
+
+    if(voteType === 'upvote'){
+      questionExists.vote += 1;
+    }else if(voteType === 'downvote'){
+      questionExists.vote -= 1;
+    }else{
+      throw new Error('Invalid vote type');
+    }
+
+    await questionExists.save();
+
+    res.status(200).json({message:'Vote updated successfully!', data: questionExists});
+
+  }catch(err){
+    res.status(400).json({message:err.message});
+  }
+})
 
 router.use("/",(req,res)=>{
   res.status(404).json({message:"Route not found"});

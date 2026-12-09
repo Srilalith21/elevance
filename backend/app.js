@@ -13,6 +13,7 @@ const authRoutes = require('./routes/auth.route');
 const userRoutes = require('./routes/user.route');
 const postRoutes = require('./routes/post.route');
 const questionRoutes = require('./routes/questions.route');
+const answerRoutes = require('./routes/answer.route');
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/post',postRoutes);
 app.use('/api/question',questionRoutes);
+app.use('/api/answer',answerRoutes);
 
 // Start the server
 connectDB().then(()=>{
