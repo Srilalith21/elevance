@@ -14,18 +14,13 @@ router.post(
       // verifications
       const { description } = req.body;
       const image = req.file ? req.file.buffer.toString("base64") : null;
-      if (!description || !req.file) {
-        return res
-          .status(400)
-          .json({ message: "Description and image are required" });
-      }
-      if (!image) {
-        return res.status(400).json({ message: "Image is required" });
+      if (!description) {
+        return res.status(400).json({ message: "Description is required" });
       }
       const post = new Post({
         postedBy: req.user.userId,
         description: req.body.description,
-        image: image,
+        image: image || null,
       });
       await post.save();
       res.status(201).json({ message: "Post created successfully" });
