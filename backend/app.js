@@ -4,6 +4,7 @@
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
+const morgan = require("morgan");
 
 /**
  * Local packages
@@ -32,10 +33,7 @@ app.use(
 );
 
 // Request logger
-app.use((req, res, next) => {
-  console.log(`${req.method} ${req.url}`);
-  next();
-});
+app.use(morgan("dev"));
 
 // Routes
 app.get("/", (req, res) => {
@@ -48,6 +46,21 @@ app.use("/api/post", postRoutes);
 app.use("/api/question", questionRoutes);
 app.use("/api/answer", answerRoutes);
 app.use("/api/feed", feedRoutes);
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ message: "Image must be 5 MB or smaller" });
+  }
+
+  console.error("Request failed:", err);
+  return res.status(err.status || 500).json({
+    message: err.status ? err.message : "Internal Server Error",
+  });
+});
 
 // Start the server
 connectDB()

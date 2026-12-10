@@ -1,5 +1,4 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const Post = require("../models/post.model");
 const { authenticateUser } = require("../middlewares/auth");
 
@@ -22,10 +21,19 @@ router.get("/:page", authenticateUser, async (req, res) => {
 
     const posts = await Post.find()
       .populate("postedBy", "name")
+      .populate("comments.user", "name")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
-    res.status(200).json(posts);
+    const feed = posts.map((post) => {
+      const postData = post.toObject({ flattenMaps: true });
+      postData.userReaction =
+        post.userReactions?.get(req.user.userId.toString()) || null;
+      delete postData.userReactions;
+      return postData;
+    });
+
+    res.status(200).json(feed);
   } catch (err) {
     res
       .status(500)

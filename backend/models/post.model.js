@@ -38,6 +38,15 @@ const postSchema = new mongoose.Schema(
         dislike: 0,
       },
     },
+    userReactions: {
+      type: Map,
+      of: String,
+      default: {},
+    },
+    shares: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true },
 );

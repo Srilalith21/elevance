@@ -1,15 +1,19 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import axios from "axios";
+import { useNavigate, useLocation } from "react-router";
+import api, { getApiErrorMessage } from "../api";
 
 export function LoginPage({
   forgotPasswordHref = "/forgot-password",
   signupHref = "/signup",
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const notice = location.state?.message || "";
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -28,29 +32,13 @@ export function LoginPage({
 
     setIsSubmitting(true);
     try {
-      const response = await axios.post(
-        "/api/auth/login",
-        {
-          email: email.trim(),
-          password,
-        },
-        {
-          headers: { "Content-Type": "application/json" },
-          withCredentials: true, // include if server sets/reads httpOnly cookies
-        },
-      );
-
-      if (response.status === 200) {
-        // Handle successful login
-        console.log("Login successful:", response.data);
-        window.location.href = "/feed"; // redirects to feed
-      } else {
-        setError("Invalid email or password.");
-      }
+      await api.post("/auth/login", {
+        email: email.trim(),
+        password,
+      });
+      navigate("/feed", { replace: true });
     } catch (err) {
-      setError(
-        err?.message || "Unable to sign in. Please check your credentials.",
-      );
+      setError(getApiErrorMessage(err, "Unable to sign in. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -78,6 +66,14 @@ export function LoginPage({
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-sm">
         <div className="bg-white py-7 px-6 border border-slate-200 rounded-lg shadow-xs sm:px-8">
+          {notice && (
+            <div
+              role="status"
+              className="mb-4 px-3 py-2.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded"
+            >
+              {notice}
+            </div>
+          )}
           {error && (
             <div
               role="alert"

@@ -1,6 +1,5 @@
-const jsonwebtoken = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
-const { generateToken, verifyToken } = require('../utils/jwt');
+const { generateToken } = require('../utils/jwt');
 const { JWT_SECRET } = require('../config/env');
 
 const User = require('../models/user.model');
@@ -12,20 +11,25 @@ const loginController = async (req, res) => {
     const user = await User.findOne({ email });
 
     if(!user){
-      throw new Error('Invalid email or password');
+      return res.status(401).json({ error: 'Invalid email or password' });
     }
 
     const isMatch = await user.comparePassword(password);
     if(!isMatch){
-      throw new Error('Invalid email or password');
+      return res.status(401).json({ error: 'Invalid email or password' });
     }
     const token = generateToken({ userId: user._id }, JWT_SECRET, '1h');
 
-    res.cookie('token', token, { httpOnly: true }); // 1 hour
-    res.status(200).json({ message: 'Login successful'});
+    res.cookie('token', token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 1000,
+    });
+    res.status(200).json({ message: 'Login successful' });
 
   } catch (error) {
-    res.status(500).json({ error: 'Authentication failed' ,errorMessage: error.message });
+    res.status(500).json({ error: 'Authentication failed', errorMessage: error.message });
   }
 };
 
@@ -55,17 +59,52 @@ const signUpController = async (req,res)=>{
     }
     res.status(201).json({
       message: 'User registered successfully',
-      user: savedUser
+      user: {
+        id: savedUser._id,
+        name: savedUser.name,
+        email: savedUser.email,
+        age: savedUser.age,
+      },
     });
   }catch(err){
     console.error('Error during signup:', err);
-    res.status(500).send('Internal Server Error',err.message);
+    res.status(500).json({ error: 'Internal Server Error', errorMessage: err.message });
   }
 }
 
+const currentUserController = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId)
+      .select('name email age followers following createdAt');
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.status(200).json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        age: user.age,
+        followers: user.followers.length,
+        following: user.following.length,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error('Unable to load current user:', error);
+    res.status(500).json({ error: 'Unable to load current user' });
+  }
+};
+
 const logoutController = (req, res) => {
   try {
-    res.clearCookie('token');
+    res.clearCookie('token', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+    });
     res.json({ message: 'Logout successful' });
   } catch (error) {
     console.error('Error during logout:', error);
@@ -76,6 +115,7 @@ const logoutController = (req, res) => {
 const controllers = {
   loginController,
   signUpController,
+  currentUserController,
   logoutController
 }
 

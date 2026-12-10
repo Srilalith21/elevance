@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useNavigate } from "react-router";
+import api, { getApiErrorMessage } from "../api";
 
 /**
  * Minimal, professional Signup Page component for QA platform.
@@ -7,6 +9,7 @@ import { Eye, EyeOff } from "lucide-react";
  * with inline validation and a configurable external link back to Login.
  */
 export function QAPlatformSignup({ loginHref = "/login", onSubmit }) {
+  const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,11 +65,19 @@ export function QAPlatformSignup({ loginHref = "/login", onSubmit }) {
           age: Number(age),
         });
       } else {
-        // Default placeholder behavior when no handler is provided
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await api.post("/auth/signup", {
+          userName: fullName.trim(),
+          email: email.trim(),
+          password,
+          age: Number(age),
+        });
       }
+      navigate(loginHref, {
+        replace: true,
+        state: { message: "Your account was created. Please log in." },
+      });
     } catch (err) {
-      setError(err?.message || "Unable to create account. Please try again.");
+      setError(getApiErrorMessage(err, "Unable to create account. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -202,7 +213,7 @@ export function QAPlatformSignup({ loginHref = "/login", onSubmit }) {
                 id="age"
                 name="age"
                 type="number"
-                min="1"
+                min="13"
                 max="120"
                 step="1"
                 required

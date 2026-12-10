@@ -7,7 +7,7 @@ function checkSignupFields(req,res,next) {
       }
     }
   }catch(error){
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ error: error.message });
   }
   next();
 }
@@ -22,7 +22,7 @@ function checkLoginFields(req,res,next) {
     }
     req.loginData = [req.body.email, req.body.password];
   }catch(error){
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ error: error.message });
   }
   next();
 }

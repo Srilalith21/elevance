@@ -38,6 +38,11 @@ const questionSchema = new mongoose.Schema({
     vote:{
       type: Number,
       default: 0
+    },
+    voters: {
+      type: Map,
+      of: String,
+      default: {},
     }
   },{timestamps: true}
 )

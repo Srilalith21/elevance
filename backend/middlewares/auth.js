@@ -3,7 +3,7 @@ const {JWT_SECRET} = require('../config/env');
 
 function authenticateUser(req,res,next){
   try{
-    const token = req?.cookies.token || null;
+    const token = req?.cookies?.token || null;
   if(!token){
     return res.status(401).json({message:'Unauthorized: No token provided'});
   }

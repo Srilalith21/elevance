@@ -1,10 +1,13 @@
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 
 import Home from "./pages/Home.jsx";
 
 import Login from "./components/Login.jsx";
 import Signup from "./components/Signup.jsx";
 import Feed from "./pages/Feed.jsx";
+import Questions from "./pages/Question.jsx";
+import QuestionDetail from "./pages/QuestionDetail.jsx";
+import Profile from "./pages/Profile.jsx";
 
 import "./App.css";
 
@@ -16,6 +19,10 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/feed" element={<Feed />} />
+        <Route path="/questions" element={<Questions />} />
+        <Route path="/questions/:questionId" element={<QuestionDetail />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

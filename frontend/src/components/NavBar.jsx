@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { Menu, X } from "lucide-react";
+import api, { getApiErrorMessage } from "../api";
 
 /**
  *
@@ -7,7 +9,7 @@ import { Menu, X } from "lucide-react";
  * @param {string} [props.userName='User'] - Display name used to derive the profile initial.
  * @param {'posts'|'questions'|'profile'} [props.activeTab='posts'] - Currently active navigation tab.
  * @param {string} [props.homeHref='/'] - URL for the brand logo link.
- * @param {string} [props.postsHref='/posts'] - URL for the Posts navigation link.
+ * @param {string} [props.postsHref='/feed'] - URL for the Posts navigation link.
  * @param {string} [props.questionsHref='/questions'] - URL for the Questions navigation link.
  * @param {string} [props.profileHref='/profile'] - URL for the My profile navigation link and avatar.
  * @param {function(string, string): void} [props.onNavigate] - Optional client-side navigation handler `(tabId, href)`.
@@ -17,13 +19,15 @@ export function Navbar({
   userName = "User",
   activeTab = "posts",
   homeHref = "/",
-  postsHref = "/posts",
+  postsHref = "/feed",
   questionsHref = "/questions",
   profileHref = "/profile",
   onNavigate,
   onLogout,
 }) {
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   // Extract capitalized first letter of the user's name with fallback
   const userInitial =
@@ -41,14 +45,22 @@ export function Navbar({
     if (onNavigate) {
       e.preventDefault();
       onNavigate(tabId, href);
+    } else {
+      e.preventDefault();
+      navigate(href);
     }
     setMobileMenuOpen(false);
   };
 
-  const handleLogoutClick = () => {
+  const handleLogoutClick = async () => {
     setMobileMenuOpen(false);
-    if (onLogout) {
-      onLogout();
+    setLogoutError("");
+    try {
+      await api.post("/auth/logout");
+      await onLogout?.();
+      navigate("/", { replace: true });
+    } catch (error) {
+      setLogoutError(getApiErrorMessage(error, "Unable to log out. Please try again."));
     }
   };
 
@@ -196,6 +208,11 @@ export function Navbar({
             </button>
           </div>
         </div>
+      )}
+      {logoutError && (
+        <p role="alert" className="px-4 py-2 text-sm text-red-700 bg-red-50">
+          {logoutError}
+        </p>
       )}
     </header>
   );

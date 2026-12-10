@@ -1,8 +1,11 @@
 const dotenv = require('dotenv');
 const path = require('path');
+const fs = require('fs');
 
+const backendEnvPath = path.join(__dirname, '../.env');
+const rootEnvPath = path.join(__dirname, '../../.env');
 dotenv.config({
-  path: path.join(__dirname, '../.env')
+  path: fs.existsSync(backendEnvPath) ? backendEnvPath : rootEnvPath
 });
 
 const PORT = process.env.PORT || 4000;

@@ -1,86 +1,100 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router";
+import api, { getApiErrorMessage } from "../api";
 
-export default function PostsCard(props) {
-  const defaultData = {
-    userName: "John Doe",
-    description:
-      "Just deployed our new automated regression pipeline using Playwright and GitHub Actions! Cut test execution time by 45%. #QA #Automation #Testing",
-    image: "https://via.placeholder.com/800x450",
-    postDate: "September 15 at 2:30 PM",
-    postDetails: {
-      likes: 24,
-      dislikes: 2,
-      comments: 5,
-      shares: 3,
-    },
-  };
+export default function PostsCard({ data = {}, currentUser, onDelete }) {
+  const {
+    userName = "",
+    description = "",
+    image = null,
+    postDate = "",
+    postDetails = {},
+    comments = [],
+  } = data;
 
-  const userName = props.userName || defaultData.userName;
-  const description = props.description || defaultData.description;
-  const image = props.image !== undefined ? props.image : defaultData.image;
-  const postDate = props.postDate || defaultData.postDate;
-  const postDetails = props.postDetails || defaultData.postDetails;
+  const [likes, setLikes] = useState(postDetails.likes ?? 0);
+  const [dislikes, setDislikes] = useState(postDetails.dislikes ?? 0);
+  const [commentsCount, setCommentsCount] = useState(
+    postDetails.comments ?? comments.length,
+  );
+  const [shares, setShares] = useState(postDetails.shares ?? 0);
 
-  const [likes, setLikes] = useState(postDetails.likes || 0);
-  const [dislikes, setDislikes] = useState(postDetails.dislikes || 0);
-  const [commentsCount, setCommentsCount] = useState(postDetails.comments || 0);
-  const [shares, setShares] = useState(postDetails.shares || 0);
-
-  const [userReaction, setUserReaction] = useState(null); // "like" | "dislike" | null
+  const [userReaction, setUserReaction] = useState(data.userReaction || null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [commentInput, setCommentInput] = useState("");
-  const [commentsList, setCommentsList] = useState([
-    {
-      id: 1,
-      author: "Sarah Jenkins",
-      text: "Great setup! Did you run them in parallel workers?",
-    },
-  ]);
-  const [copied, setCopied] = useState(false);
+  const [commentsList, setCommentsList] = useState(comments);
+  const [shared, setShared] = useState(false);
+  const [pendingAction, setPendingAction] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [requiresLogin, setRequiresLogin] = useState(false);
 
-  const handleLike = () => {
-    if (userReaction === "like") {
-      setLikes((prev) => prev - 1);
-      setUserReaction(null);
-    } else {
-      if (userReaction === "dislike") setDislikes((prev) => prev - 1);
-      setLikes((prev) => prev + 1);
-      setUserReaction("like");
+  const handleReaction = async (reaction) => {
+    setActionError("");
+    setPendingAction("reaction");
+    try {
+      const { data: response } = await api.post(
+        `/post/${data._id}/reaction`,
+        { reaction },
+      );
+      setLikes(response.data.reactions.like ?? 0);
+      setDislikes(response.data.reactions.dislike ?? 0);
+      setUserReaction(response.data.userReaction);
+    } catch (error) {
+      setRequiresLogin(error.response?.status === 401);
+      setActionError(getApiErrorMessage(error, "Unable to update your reaction."));
+    } finally {
+      setPendingAction("");
     }
   };
 
-  const handleDislike = () => {
-    if (userReaction === "dislike") {
-      setDislikes((prev) => prev - 1);
-      setUserReaction(null);
-    } else {
-      if (userReaction === "like") setLikes((prev) => prev - 1);
-      setDislikes((prev) => prev + 1);
-      setUserReaction("dislike");
-    }
-  };
-
-  const handleAddComment = (e) => {
+  const handleAddComment = async (e) => {
     e.preventDefault();
     const trimmed = commentInput.trim();
-    if (!trimmed) return;
-    setCommentsList((prev) => [
-      ...prev,
-      { id: Date.now(), author: "You", text: trimmed },
-    ]);
-    setCommentsCount((prev) => prev + 1);
-    setCommentInput("");
+    if (!trimmed || pendingAction) return;
+
+    setActionError("");
+    setPendingAction("comment");
+    try {
+      const { data: response } = await api.post(`/post/comment/${data._id}`, {
+        comment: trimmed,
+      });
+      setCommentsList((prev) => [
+        ...prev,
+        {
+          id: response.data.comment._id,
+          author: currentUser?.name || "You",
+          text: response.data.comment.comment,
+        },
+      ]);
+      setCommentsCount(response.data.commentsCount);
+      setCommentInput("");
+    } catch (error) {
+      setRequiresLogin(error.response?.status === 401);
+      setActionError(getApiErrorMessage(error, "Unable to add your comment."));
+    } finally {
+      setPendingAction("");
+    }
   };
 
-  const handleShare = () => {
-    setShares((prev) => prev + 1);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleShare = async () => {
+    setActionError("");
+    setPendingAction("share");
+    try {
+      const { data: response } = await api.post(`/post/${data._id}/share`);
+      setShares(response.data.shares);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 2000);
+    } catch (error) {
+      setRequiresLogin(error.response?.status === 401);
+      setActionError(getApiErrorMessage(error, "Unable to share this post."));
+    } finally {
+      setPendingAction("");
+    }
   };
 
   return (
-    <div className="w-full max-w-[600px] bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden font-sans">
+    <div id={data._id ? `post-${data._id}` : undefined} className="w-full max-w-[600px] bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden font-sans">
       {/* Facebook-style Post Header */}
       <div className="post-header px-4 pt-3.5 pb-2.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -127,27 +141,33 @@ export default function PostsCard(props) {
               <button
                 type="button"
                 onClick={() => {
-                  setBookmarked((prev) => !prev);
                   setMenuOpen(false);
+                  handleShare();
                 }}
-                className="w-full text-left px-3.5 py-2 hover:bg-gray-100 flex items-center gap-2"
-              ></button>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(false)}
-                className="w-full text-left px-3.5 py-2 hover:bg-gray-100 text-red-600"
+                className="w-full text-left px-3.5 py-2 hover:bg-gray-100"
               >
-                Report post
+                Share post
               </button>
+              {data.postedBy?._id === currentUser?.id && (
+                <button
+                  type="button"
+                  onClick={() => onDelete?.(data._id)}
+                  className="w-full text-left px-3.5 py-2 hover:bg-gray-100 text-red-600"
+                >
+                  Delete post
+                </button>
+              )}
             </div>
           )}
         </div>
       </div>
 
       {/* Post Description */}
-      <div className="post-description px-4 pb-3 text-[15px] text-gray-900 leading-normal whitespace-pre-line">
-        {description}
-      </div>
+      {description && (
+        <div className="post-description px-4 pb-3 text-[15px] text-gray-900 leading-normal whitespace-pre-line">
+          {description}
+        </div>
+      )}
 
       {/* Edge-to-Edge Post Image */}
       {image && (
@@ -194,12 +214,27 @@ export default function PostsCard(props) {
         </div>
       </div>
 
+      {actionError && (
+        <p role="alert" className="mx-4 mb-2 text-sm text-red-600">
+          {actionError}
+          {requiresLogin && (
+            <>
+              {" "}
+              <Link to="/login" className="font-semibold underline">
+                Log in
+              </Link>
+            </>
+          )}
+        </p>
+      )}
+
       {/* Facebook-style Action Bar */}
       <div className="post-footer mx-4 py-1 border-t border-gray-200 grid grid-cols-4 gap-1 text-sm font-semibold text-gray-600">
         {/* Like Button */}
         <button
           type="button"
-          onClick={handleLike}
+          onClick={() => handleReaction("like")}
+          disabled={pendingAction !== ""}
           className={`py-2 rounded-md flex items-center justify-center gap-1.5 hover:bg-gray-100 transition-colors ${
             userReaction === "like" ? "text-blue-600" : "text-gray-600"
           }`}
@@ -223,7 +258,8 @@ export default function PostsCard(props) {
         {/* Dislike Button */}
         <button
           type="button"
-          onClick={handleDislike}
+          onClick={() => handleReaction("dislike")}
+          disabled={pendingAction !== ""}
           className={`py-2 rounded-md flex items-center justify-center gap-1.5 hover:bg-gray-100 transition-colors ${
             userReaction === "dislike" ? "text-red-600" : "text-gray-600"
           }`}
@@ -270,6 +306,7 @@ export default function PostsCard(props) {
         <button
           type="button"
           onClick={handleShare}
+          disabled={pendingAction !== ""}
           className="py-2 rounded-md flex items-center justify-center gap-1.5 hover:bg-gray-100 transition-colors"
         >
           <svg
@@ -285,7 +322,7 @@ export default function PostsCard(props) {
               d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
             />
           </svg>
-          <span>{copied ? "Copied" : "Share"}</span>
+          <span>{shared ? "Shared" : "Share"}</span>
         </button>
       </div>
 
@@ -293,23 +330,25 @@ export default function PostsCard(props) {
       {showComments && (
         <div className="px-4 py-3 border-t border-gray-200 bg-white space-y-3">
           {/* Comment List with Speech Bubbles */}
-          <div className="space-y-2.5">
-            {commentsList.map((item) => (
-              <div key={item.id} className="flex items-start gap-2">
-                <div className="h-8 w-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center font-semibold text-xs shrink-0">
-                  {item.author[0].toUpperCase()}
-                </div>
-                <div className="bg-gray-100 rounded-2xl px-3.5 py-2 max-w-[85%]">
-                  <div className="text-[13px] font-semibold text-gray-900">
-                    {item.author}
+          {commentsList.length > 0 && (
+            <div className="space-y-2.5">
+              {commentsList.map((item) => (
+                <div key={item.id} className="flex items-start gap-2">
+                  <div className="h-8 w-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center font-semibold text-xs shrink-0">
+                    {item.author?.[0]?.toUpperCase() || "U"}
                   </div>
-                  <div className="text-[14px] text-gray-800 leading-snug">
-                    {item.text}
+                  <div className="bg-gray-100 rounded-2xl px-3.5 py-2 max-w-[85%]">
+                    <div className="text-[13px] font-semibold text-gray-900">
+                      {item.author}
+                    </div>
+                    <div className="text-[14px] text-gray-800 leading-snug">
+                      {item.text}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           {/* Pill Comment Input */}
           <form onSubmit={handleAddComment} className="flex items-center gap-2">
@@ -326,7 +365,7 @@ export default function PostsCard(props) {
               />
               <button
                 type="submit"
-                disabled={!commentInput.trim()}
+                disabled={!commentInput.trim() || pendingAction !== ""}
                 className="text-blue-600 disabled:text-gray-400 font-semibold text-xs ml-2"
               >
                 Post
