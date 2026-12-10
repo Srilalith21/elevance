@@ -2,6 +2,7 @@
  * Global packages
  */
 const express = require("express");
+const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
 /**
@@ -21,6 +22,14 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
+app.use(
+  cors({
+    origin: "http://localhost:5173", // cannot be '*' when credentials: true
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
 // Request logger
 app.use((req, res, next) => {
