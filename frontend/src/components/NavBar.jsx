@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Menu, X } from "lucide-react";
+import { Coins, Menu, X } from "lucide-react";
 import api, { getApiErrorMessage } from "../api";
 
 /**
  *
  * @param {Object} props
  * @param {string} [props.userName='User'] - Display name used to derive the profile initial.
- * @param {'posts'|'questions'|'profile'} [props.activeTab='posts'] - Currently active navigation tab.
+ * @param {'posts'|'questions'|'profile'|'subscription'} [props.activeTab='posts'] - Currently active navigation tab.
  * @param {string} [props.homeHref='/'] - URL for the brand logo link.
  * @param {string} [props.postsHref='/feed'] - URL for the Posts navigation link.
  * @param {string} [props.questionsHref='/questions'] - URL for the Questions navigation link.
  * @param {string} [props.profileHref='/profile'] - URL for the My profile navigation link and avatar.
+ * @param {string} [props.subscriptionsHref='/subscription'] - URL for the subscription plans page.
+ * @param {number} [props.coinPoints=0] - Current user's coin balance.
  * @param {function(string, string): void} [props.onNavigate] - Optional client-side navigation handler `(tabId, href)`.
  * @param {function(): void} [props.onLogout] - Callback triggered when the Logout button is clicked.
  */
@@ -22,6 +24,8 @@ export function Navbar({
   postsHref = "/feed",
   questionsHref = "/questions",
   profileHref = "/profile",
+  subscriptionsHref = "/subscription",
+  coinPoints = 0,
   onNavigate,
   onLogout,
 }) {
@@ -38,6 +42,7 @@ export function Navbar({
   const navItems = [
     { id: "posts", label: "Posts", href: postsHref },
     { id: "questions", label: "Questions", href: questionsHref },
+    { id: "subscription", label: "Plans", href: subscriptionsHref },
     { id: "profile", label: "My profile", href: profileHref },
   ];
 
@@ -114,6 +119,10 @@ export function Navbar({
 
           {/* Right: Profile Initial Avatar & Logout Button (Desktop) */}
           <div className="hidden md:flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
+              <Coins className="h-4 w-4" aria-hidden="true" />
+              {coinPoints} coins
+            </span>
             <a
               href={profileHref}
               onClick={(e) => handleLinkClick(e, "profile", profileHref)}
@@ -194,10 +203,13 @@ export function Navbar({
             })}
           </nav>
 
-          <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between px-3">
+          <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-3 px-3">
             <span className="text-xs text-slate-500 truncate max-w-[60%]">
               Signed in as{" "}
               <strong className="font-medium text-slate-700">{userName}</strong>
+            </span>
+            <span className="shrink-0 text-xs font-semibold text-amber-800">
+              {coinPoints} coins
             </span>
             <button
               type="button"

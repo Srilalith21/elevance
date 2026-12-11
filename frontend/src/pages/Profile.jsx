@@ -35,7 +35,11 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <NavBar userName={user?.name || "User"} activeTab="profile" />
+      <NavBar
+        userName={user?.name || "User"}
+        coinPoints={user?.coinPoints || 0}
+        activeTab="profile"
+      />
       <main className="mx-auto max-w-2xl px-4 py-8">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h1 className="text-xl font-bold">My Profile</h1>
@@ -82,6 +86,18 @@ export default function Profile() {
                   <dd className="mt-1 font-medium">{user.following}</dd>
                 </div>
                 <div>
+                  <dt className="text-slate-500">Coin points</dt>
+                  <dd className="mt-1 font-medium">{user.coinPoints || 0}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Subscription</dt>
+                  <dd className="mt-1 font-medium capitalize">
+                    {user.subscription?.status === "active"
+                      ? user.subscription.plan
+                      : "Free"}
+                  </dd>
+                </div>
+                <div>
                   <dt className="text-slate-500">Member since</dt>
                   <dd className="mt-1 font-medium">
                     {user.createdAt
@@ -92,6 +108,12 @@ export default function Profile() {
               </dl>
             </>
           )}
+          <Link
+            to="/subscription"
+            className="mt-6 mr-4 inline-block text-sm font-medium text-blue-700 hover:underline"
+          >
+            View plans
+          </Link>
           <Link
             to="/feed"
             className="mt-6 inline-block text-sm font-medium text-blue-700 hover:underline"

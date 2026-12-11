@@ -44,6 +44,29 @@ const userSchema = new mongoose.Schema({
     type: [mongoose.Schema.Types.ObjectId],
     ref: 'Question',
     default: []
+  },
+  coinPoints: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  lastLoginBonusAt: {
+    type: Date,
+    default: null
+  },
+  subscriptionPlan: {
+    type: String,
+    enum: ['free', 'base', 'standard', 'pro'],
+    default: 'free'
+  },
+  subscriptionStatus: {
+    type: String,
+    enum: ['inactive', 'active'],
+    default: 'inactive'
+  },
+  subscriptionStartedAt: {
+    type: Date,
+    default: null
   }
 },{timestamps: true});
 

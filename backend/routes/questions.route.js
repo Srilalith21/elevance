@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const { authenticateUser } = require("../middlewares/auth");
 const Question = require("../models/question.model");
+const { awardCoins } = require("../utils/coins");
 
 const router = express.Router();
 
@@ -145,11 +146,13 @@ router.post("/create", authenticateUser, async (req, res) => {
       questionDescription,
       questionTags: [...new Set(questionTags.map((tag) => tag.trim()).filter(Boolean))],
     });
+    const coinPoints = await awardCoins(req.user.userId, 2);
     await question.populate("askedBy", "name");
 
     res.status(201).json({
       message: "Question created successfully",
       data: serializeQuestion(question, req.user.userId),
+      coinPoints,
     });
   } catch (error) {
     console.error("Unable to create question:", error);

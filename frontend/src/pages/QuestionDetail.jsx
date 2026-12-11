@@ -81,6 +81,9 @@ export default function QuestionDetail() {
         answer: answer.trim(),
       });
       setQuestion(data.data);
+      setUser((current) =>
+        current ? { ...current, coinPoints: data.coinPoints } : current,
+      );
       setAnswer("");
     } catch (requestError) {
       setRequiresLogin(requestError.response?.status === 401);
@@ -138,7 +141,11 @@ export default function QuestionDetail() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      <NavBar userName={user?.name || "User"} activeTab="questions" />
+      <NavBar
+        userName={user?.name || "User"}
+        coinPoints={user?.coinPoints || 0}
+        activeTab="questions"
+      />
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-5">
         <Link
           to="/questions"

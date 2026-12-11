@@ -142,11 +142,14 @@ export default function Questions() {
 
     setSubmitting(true);
     try {
-      await api.post("/question/create", {
+      const { data } = await api.post("/question/create", {
         questionTitle: title.trim(),
         questionDescription: body.trim(),
         questionTags,
       });
+      setUser((current) =>
+        current ? { ...current, coinPoints: data.coinPoints } : current,
+      );
       setTitle("");
       setBody("");
       setTagsInput("");
@@ -169,7 +172,11 @@ export default function Questions() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      <NavBar userName={user?.name || "User"} activeTab="questions" />
+      <NavBar
+        userName={user?.name || "User"}
+        coinPoints={user?.coinPoints || 0}
+        activeTab="questions"
+      />
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

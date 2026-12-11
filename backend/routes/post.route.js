@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const { authenticateUser } = require("../middlewares/auth");
 const Post = require("../models/post.model");
 const upload = require("../utils/storage");
+const { awardCoins } = require("../utils/coins");
 const router = express.Router();
 
 async function updateReaction(req, res, reaction) {
@@ -80,7 +81,12 @@ router.post(
         image: image || null,
       });
       await post.save();
-      res.status(201).json({ message: "Post created successfully", data: post });
+      const coinPoints = await awardCoins(req.user.userId, 10);
+      res.status(201).json({
+        message: "Post created successfully",
+        data: post,
+        coinPoints,
+      });
     } catch (err) {
       res
         .status(500)

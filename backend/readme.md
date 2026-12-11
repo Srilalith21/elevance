@@ -10,6 +10,14 @@ authentication cookie.
 - `POST /api/auth/logout`
 - `GET /api/auth/me`
 - `GET /api/user/me`
+- `POST /api/user/subscription` (`{ "plan": "base" | "standard" | "pro" }`, demo checkout only)
+- `POST /api/user/:userId/follow`
+- `DELETE /api/user/:userId/follow`
+
+Users receive 20 coins at signup, 5 coins on their first login each UTC day,
+2 coins for asking a question, 3 coins for answering, and 10 coins for creating
+a post. Subscription plans are monthly: Base (₹199), Standard (₹399), and Pro
+(₹1,999). Checkout is simulated and does not charge a payment method.
 
 ## Posts and feed
 

@@ -122,7 +122,10 @@ export default function Feed() {
 
     setPosting(true);
     try {
-      await api.post("/post/create", formData);
+      const { data } = await api.post("/post/create", formData);
+      setUser((current) =>
+        current ? { ...current, coinPoints: data.coinPoints } : current,
+      );
       setPostsLoading(true);
       setDescription("");
       setImageFile(null);
@@ -150,6 +153,19 @@ export default function Feed() {
     }
   };
 
+  const handleFollowChange = (userId, following, followData) => {
+    setPosts((current) =>
+      current.map((post) =>
+        post.postedBy?._id === userId ? { ...post, isFollowing: following } : post,
+      ),
+    );
+    setUser((current) =>
+      current
+        ? { ...current, following: followData.followingCount }
+        : current,
+    );
+  };
+
   const trendingPosts = [...posts]
     .sort(
       (a, b) =>
@@ -159,7 +175,11 @@ export default function Feed() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <NavBar userName={user?.name || "User"} activeTab="posts" />
+      <NavBar
+        userName={user?.name || "User"}
+        coinPoints={user?.coinPoints || 0}
+        activeTab="posts"
+      />
 
       <main className="max-w-6xl mx-auto px-4 py-6 flex flex-col lg:flex-row justify-center items-start gap-6">
         <aside className="w-full lg:w-72 shrink-0 lg:sticky lg:top-20">
@@ -265,6 +285,7 @@ export default function Feed() {
               data={toPostCardData(post)}
               currentUser={user}
               onDelete={handleDeletePost}
+              onFollowChange={handleFollowChange}
             />
           ))}
 

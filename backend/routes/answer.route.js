@@ -3,6 +3,7 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const Question = require('../models/question.model');
 const { authenticateUser } = require('../middlewares/auth');
+const { awardCoins } = require('../utils/coins');
 
 router.get('/',authenticateUser ,(req, res) => {
   res.status(200).json({message:'Answer route is working!'});
@@ -14,13 +15,13 @@ router.post('/:questionId', authenticateUser, async (req, res) => {
     const answer = typeof req.body?.answer === 'string' ? req.body.answer.trim() : '';
 
     if(!mongoose.Types.ObjectId.isValid(questionId) || !answer){
-      throw new Error('Question ID and Answer are required');
+      return res.status(400).json({message:'Question ID and Answer are required'});
     }
 
     const question = await Question.findById(questionId);
 
     if(!question){
-      throw new Error('Question not found');
+      return res.status(404).json({message:'Question not found'});
     }
 
     // Create a new answer object
@@ -32,6 +33,7 @@ router.post('/:questionId', authenticateUser, async (req, res) => {
     // Add the new answer to the question's answers array
     question.answers.push(newAnswer);
     await question.save();
+    const coinPoints = await awardCoins(req.user.userId, 3);
     await question.populate('askedBy', 'name');
     await question.populate('answers.answeredBy', 'name');
 
@@ -39,10 +41,11 @@ router.post('/:questionId', authenticateUser, async (req, res) => {
     data.userVote = question.voters?.get(req.user.userId.toString()) || null;
     delete data.voters;
 
-    res.status(201).json({message:'Answer added successfully!', data});
+    res.status(201).json({message:'Answer added successfully!', data, coinPoints});
 
   }catch(err){
-    res.status(400).json({message:err.message});
+    console.error('Unable to submit answer:', err);
+    res.status(500).json({message:'Unable to submit answer'});
   }
 });
 

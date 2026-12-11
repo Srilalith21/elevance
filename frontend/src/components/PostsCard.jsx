@@ -2,7 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router";
 import api, { getApiErrorMessage } from "../api";
 
-export default function PostsCard({ data = {}, currentUser, onDelete }) {
+export default function PostsCard({
+  data = {},
+  currentUser,
+  onDelete,
+  onFollowChange,
+}) {
   const {
     userName = "",
     description = "",
@@ -28,6 +33,29 @@ export default function PostsCard({ data = {}, currentUser, onDelete }) {
   const [pendingAction, setPendingAction] = useState("");
   const [actionError, setActionError] = useState("");
   const [requiresLogin, setRequiresLogin] = useState(false);
+  const isFollowing = Boolean(data.isFollowing);
+
+  const handleFollow = async () => {
+    const userId = data.postedBy?._id;
+    if (!userId || pendingAction) return;
+
+    setActionError("");
+    setPendingAction("follow");
+    try {
+      const { data: response } = isFollowing
+        ? await api.delete(`/user/${userId}/follow`)
+        : await api.post(`/user/${userId}/follow`);
+      const following = response.data.following;
+      onFollowChange?.(userId, following, response.data);
+    } catch (error) {
+      setRequiresLogin(error.response?.status === 401);
+      setActionError(
+        getApiErrorMessage(error, "Unable to update your follow status."),
+      );
+    } finally {
+      setPendingAction("");
+    }
+  };
 
   const handleReaction = async (reaction) => {
     setActionError("");
@@ -121,6 +149,23 @@ export default function PostsCard({ data = {}, currentUser, onDelete }) {
               </svg>
             </div>
           </div>
+          {data.postedBy?._id &&
+            currentUser?.id &&
+            data.postedBy._id !== currentUser.id && (
+              <button
+                type="button"
+                onClick={handleFollow}
+                disabled={pendingAction !== ""}
+                className="ml-1 rounded-md px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-60"
+                aria-label={`${isFollowing ? "Unfollow" : "Follow"} ${userName}`}
+              >
+                {pendingAction === "follow"
+                  ? "Updating..."
+                  : isFollowing
+                    ? "Following"
+                    : "Follow"}
+              </button>
+            )}
         </div>
 
         {/* Three-Dots Menu */}
