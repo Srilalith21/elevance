@@ -30,7 +30,6 @@ export default function HomePage({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      {/* 1. Minimal Navbar: QA platform + Login & Signup */}
       <header className="w-full bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           {/* Logo */}
@@ -83,7 +82,6 @@ export default function HomePage({
           </div>
         </section>
 
-        {/* 3. Minimal Features Section */}
         <section className="max-w-5xl mx-auto px-4 pb-20">
           <div className="border-t border-slate-200 pt-12">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-6">
