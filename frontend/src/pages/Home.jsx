@@ -80,12 +80,6 @@ export default function HomePage({
             >
               Create an account
             </Link>
-            <Link
-              to={feedHref}
-              className="px-5 py-2.5 text-sm font-medium text-slate-700 border border-slate-300 hover:bg-slate-100 rounded-md transition-colors"
-            >
-              Browse feed
-            </Link>
           </div>
         </section>
 
