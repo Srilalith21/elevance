@@ -19,13 +19,19 @@ const answerRoutes = require("./routes/answer.route");
 const feedRoutes = require("./routes/feed.route");
 
 const app = express();
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://qaapplication.vercel.app"
+];
+
 
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "http://localhost:5173", // cannot be '*' when credentials: true
+    origin: allowedOrigins,
+    // cannot be '*' when credentials: true
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
