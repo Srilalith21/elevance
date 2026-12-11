@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
   const proxyTarget =
     frontendEnv.VITE_API_PROXY_TARGET ||
     rootEnv.VITE_API_PROXY_TARGET ||
-    `http://localhost:${backendEnv.PORT || rootEnv.PORT || 4000}`;
+    `https://qaapplication-backend.onrender.com`;
 
   return {
     plugins: [react(), tailwindcss()],
