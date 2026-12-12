@@ -1,0 +1,32 @@
+[
+  {
+    "userName": "Rohit Sharma",
+    "email": "rohitsharma@gmail.com",
+    "password": "Rohit@1234",
+    "age": 39
+  },
+  {
+    "userName": "Amit Kumar",
+    "email": "amitkumar@gmail.com",
+    "password": "Amit@1234",
+    "age": 28
+  },
+  {
+    "userName": "Priya Singh",
+    "email": "priyasingh@gmail.com",
+    "password": "Priya@1234",
+    "age": 25
+  },
+  {
+    "userName": "Neha Verma",
+    "email": "nehaverma@gmail.com",
+    "password": "Neha@1234",
+    "age": 32
+  },
+  {
+    "userName": "Arjun Patel",
+    "email": "arjunpatel@gmail.com",
+    "password": "Arjun@1234",
+    "age": 30
+  }
+]

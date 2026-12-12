@@ -29,3 +29,14 @@ with a separately hosted backend, set `VITE_API_BASE_URL` in the frontend
 hosting environment to the backend URL ending in `/api` (for example,
 `https://your-backend.example.com/api`). If it is unset, the frontend uses
 `/api`, which works with the local Vite development proxy.
+
+## Login Credentials
+
+- user-1
+  - email : <code>dhoni@gmail.com</code>
+  - pasword : <code>Dhoni@1234</code>
+- user-2
+  - email : <code>rohitsharma@gmail.com</code>
+  - pasword : <code>Rohit@1234</code>
+
+The Above mentioned login information are for quick testing
