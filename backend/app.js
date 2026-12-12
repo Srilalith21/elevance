@@ -19,11 +19,7 @@ const answerRoutes = require("./routes/answer.route");
 const feedRoutes = require("./routes/feed.route");
 
 const app = express();
-const allowedOrigins = [
-    "http://localhost:5173",
-    "https://qaapplication.vercel.app"
-];
-
+const allowedOrigins = ["https://qaapplication.vercel.app"];
 
 // Middleware
 app.use(express.json());
