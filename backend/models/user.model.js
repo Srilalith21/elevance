@@ -54,6 +54,26 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  passwordResetCodeHash: {
+    type: String,
+    default: null
+  },
+  passwordResetExpiresAt: {
+    type: Date,
+    default: null
+  },
+  passwordResetAttempts: {
+    type: Number,
+    default: 0
+  },
+  passwordResetTokenHash: {
+    type: String,
+    default: null
+  },
+  passwordResetTokenExpiresAt: {
+    type: Date,
+    default: null
+  },
   subscriptionPlan: {
     type: String,
     enum: ['free', 'base', 'standard', 'pro'],
